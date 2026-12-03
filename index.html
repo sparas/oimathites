@@ -397,6 +397,7 @@ function hpts(id,m){const pts=[],x=m.pl.find(q=>q.p===id);if(!x)return null;cons
 // κλίμακα για παίκτη γηπέδου σε 55': χλμ = 1,1 + (1 − 1,1/6) × εκτίμηση → όλοι ανεβαίνουν, οι χαμηλοί περισσότερο, κανείς δεν πέφτει
 // outm: λεπτά εκτός ανά παίκτη· αγώνας 50'· η κλίμακα χλμ είναι ορισμένη ανά 55' και μετατρέπεται με τα λεπτά που έπαιξε
 const MATCH_MIN=50,REF_MIN=55,KM_A=1.1,KM_B=1-1.1/6;
+const KM_L0=1.91,KM_H0=5.62,KM_LOW=3.0;
 const playMin=(id,m)=>m.pl.some(x=>x.p===id)?Math.max(0,MATCH_MIN-((m.outm||{})[id]||0)):0;
 const ABIL={kk:2,sth:2,ca:.65,vm:1,sa:.65,mr:.65,ka:.6,xk:.55,dk:.5,lv:.4,ma:.3,gm:.45,nt:.1};
 const RUNF=Object.fromEntries(Object.entries(ABIL).map(([k,v])=>[k,.7+.3*v]));
@@ -405,8 +406,11 @@ const tw=n=>n===1?[1]:n===2?[.75,.25]:[.6,.2,...Array(n-2).fill(.2/(n-2))];
 function km(id,m){const x=m.pl.find(q=>q.p===id);if(!x||!x.pos.length)return null;const w=tw(x.pos.length);
   const share=playMin(id,m)/REF_MIN;
   let full=KM_BASE*(RUNF[id]??1)*x.pos.reduce((a,p,i)=>a+(RUNC[p]??.5)*w[i],0);
-  if(x.pos[0]!=='GK')full=KM_A+KM_B*full;
-  return full*share}
+  if(x.pos[0]==='GK')return full*share;
+  // χλμ για ολόκληρο ματς 50' (θέσεις + προφίλ), ανεβασμένα ώστε ο πιο «στατικός» να βγάζει ~3 χλμ και η κορυφή να μένει ίδια
+  let f50=(KM_A+KM_B*full)*MATCH_MIN/REF_MIN;
+  f50=KM_LOW+(f50-KM_L0)*(KM_H0-KM_LOW)/(KM_H0-KM_L0);
+  return f50*playMin(id,m)/MATCH_MIN}
 function kmStats(id,ms){const v=[],mn=[];ms.forEach(m=>{const k=km(id,m);if(k!=null){v.push(k);mn.push(playMin(id,m))}});
   if(!v.length)return null;const tot=v.reduce((a,b)=>a+b,0),mt=mn.reduce((a,b)=>a+b,0);return {avg:tot/v.length,tot,p55:mt?tot/mt*MATCH_MIN:0}}
 const fk=v=>v.toFixed(1).replace('.',',');
