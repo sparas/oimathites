@@ -102,6 +102,7 @@ tr.us td{font-weight:700;background:var(--hi)}
 .leftcol{display:grid;gap:20px;align-content:start}.rhead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}.rhead .tabs{margin:0}.tabs[hidden]{display:none}.rhead h2{margin:0}
 .pitchrow.solo{grid-template-columns:minmax(0,1fr)}.side[hidden]{display:none}
 .mds{display:flex;gap:8px;margin-top:12px;padding-bottom:4px}.mdc{flex:0 0 150px;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:8px 10px;cursor:pointer;font:500 13px/1.35 Barlow,sans-serif;color:var(--ink)}.mdc:hover,.mdc.on{border-color:var(--gold);background:var(--hi)}.mdc b{font:700 18px "Barlow Condensed",sans-serif}.mdc small{display:block;color:var(--mute);font-size:12px;margin-top:2px}.mdc .dot{display:inline-block;margin-right:5px;vertical-align:1px}
+.benchrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px;font-size:13px;color:var(--mute)}.benchrow:empty{display:none}.benchrow button{min-height:36px;padding:0 12px;border-radius:18px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 14px Barlow,sans-serif;cursor:pointer}.benchrow button:hover{border-color:var(--gold);background:var(--hi)}
 .tabs button.on{background:var(--top);border-color:var(--top);color:var(--yel)}
 .ic{width:17px;height:17px;vertical-align:-3px;color:var(--ink)}th .ic{color:var(--mute)}th.on .ic{color:var(--ink)}
 .pos{font:700 13px "Barlow Condensed",sans-serif;color:var(--mute)}
@@ -139,6 +140,7 @@ tr.us td{font-weight:700;background:var(--hi)}
       <div class="pitch"><svg id="pitch" viewBox="0 0 68 104" role="img" aria-label="Γήπεδο"></svg></div>
       <aside class="side card" id="side"></aside>
     </div>
+    <div class="benchrow" id="bench"></div>
     <div class="pp-card card" id="pp"></div>
     <div class="mds scroll" id="mds"></div>
     <div class="below">
@@ -393,8 +395,8 @@ function hpts(id,m){const pts=[],x=m.pl.find(q=>q.p===id);if(!x)return null;cons
 // out: πόσες φορές βγήκε αλλαγή (κάθε αλλαγή = 5'), αγώνας 55'· RUNF: προσωπικός συντελεστής τρεξίματος (1 = κανονικός)
 // προφίλ τρεξίματος: 0,7 + 0,3 × ικανότητα (Κακούρης/Στέφανος 2 … τέρμα 0,1)
 // κλίμακα για παίκτη γηπέδου σε 55': χλμ = 1,1 + (1 − 1,1/6) × εκτίμηση → όλοι ανεβαίνουν, οι χαμηλοί περισσότερο, κανείς δεν πέφτει
-// outm: λεπτά εκτός ανά παίκτη· αγώνας 50'· η κλίμακα χλμ είναι ορισμένη ανά 55' και μετατρέπεται με τα λεπτά που έπαιξε
-const MATCH_MIN=50,REF_MIN=55,KM_A=1.1,KM_B=1-1.1/6;
+// outm: λεπτά εκτός ανά παίκτη· αγώνας 50'· η κλίμακα χλμ είναι ορισμένη για ολόκληρο αγώνα (50') και μετατρέπεται με τα λεπτά που έπαιξε
+const MATCH_MIN=50,REF_MIN=50,KM_A=1.1,KM_B=1-1.1/6;
 const playMin=(id,m)=>m.pl.some(x=>x.p===id)?Math.max(0,MATCH_MIN-((m.outm||{})[id]||0)):0;
 const ABIL={kk:2,sth:2,ca:.65,vm:1,sa:.65,mr:.65,ka:.6,xk:.55,dk:.5,lv:.4,ma:.3,gm:.45,nt:.1};
 const RUNF=Object.fromEntries(Object.entries(ABIL).map(([k,v])=>[k,.7+.3*v]));
@@ -490,6 +492,10 @@ function render(){
     else if(cap)svg+=msg(cap,40);
   }
   $('#pitch').innerHTML=svg;
+  // παίκτες που δεν φαίνονται στο γήπεδο (πάγκος / εκτός σύνθεσης): κουμπιά για heatmap
+  {const shown=new Set([...document.querySelectorAll('#pitch .sh')].map(g=>g.dataset.id));
+   const cand=(isMd?(m.ff?[]:m.pl.map(x=>x.p)):P.filter(p=>SEASON[p.id].ap>0).map(p=>p.id)).filter(i=>i!==st.sel&&!shown.has(i));
+   $('#bench').innerHTML=cand.length?`<span>${st.sel?'Heatmap και για:':(isMd?'Πάγκος / αλλαγές:':'Εκτός σύνθεσης:')}</span>`+cand.map(i=>`<button data-id="${esc(i)}">${esc(PM[i].s)}</button>`).join(''):''}
   document.querySelectorAll('#pitch .tnm').forEach(t=>{try{const r=t.previousElementSibling,w=+r.getAttribute('width')-1.4;
     if(t.getComputedTextLength()>w){t.setAttribute('textLength',w);t.setAttribute('lengthAdjust','spacingAndGlyphs')}}catch(_){}});
 
@@ -561,6 +567,7 @@ $('#tbl tbody').addEventListener('keydown',ev=>{if(ev.key==='Enter'){const tr=ev
 $('#pitch').addEventListener('click',ev=>{const g=ev.target.closest('.sh');if(g)pick(g.dataset.id)});
 $('#pitch').addEventListener('keydown',ev=>{if(ev.key==='Enter'){const g=ev.target.closest('.sh');if(g)pick(g.dataset.id)}});
 $('#side').addEventListener('click',ev=>{const bt=ev.target.closest('[data-md]');if(bt){st.md=+bt.dataset.md;if(st.mode==='ap')st.mode='xi';render()}});
+$('#bench').addEventListener('click',ev=>{const bt=ev.target.closest('[data-id]');if(bt){st.sel=bt.dataset.id;render()}});
 $('#rtabs').addEventListener('click',ev=>{const bt=ev.target.closest('[data-r]');if(bt){st.rmode=bt.dataset.r;render()}});
 $('#mds').addEventListener('click',ev=>{const bt=ev.target.closest('[data-md]');if(!bt)return;const v=bt.dataset.md;st.md=v==='all'?'all':+v;if(st.md==='all'&&st.mode==='xi')st.mode='ap';else if(st.md!=='all'&&st.mode==='ap')st.mode='xi';render()});
 $('#tabs').addEventListener('click',ev=>{const bt=ev.target.closest('[data-t]');if(bt){st.tab=bt.dataset.t;st.ldAll=false;render()}});
