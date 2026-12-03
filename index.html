@@ -391,12 +391,17 @@ function hpts(id,m){const pts=[],x=m.pl.find(q=>q.p===id);if(!x)return null;cons
   return pts}
 // Εκτίμηση χλμ: συντελεστής θέσης × % χρόνου, 1,00 = 5,2 χλμ (CM όλο το ματς, ~55')
 // out: πόσες φορές βγήκε αλλαγή (κάθε αλλαγή = 5'), αγώνας 55'· RUNF: προσωπικός συντελεστής τρεξίματος (1 = κανονικός)
-const SUB_MIN=5,MATCH_MIN=55,RUNF={};
+// προφίλ τρεξίματος: 0,7 + 0,3 × ικανότητα (Κακούρης/Στέφανος 2 … τέρμα 0,1)· ελάχιστο 2,5 χλμ για παίκτη γηπέδου σε όλο το ματς
+const SUB_MIN=5,MATCH_MIN=55,KM_FLOOR=2.5;
+const ABIL={kk:2,sth:2,ca:1,vm:1,sa:.65,mr:.65,ka:.6,xk:.55,dk:.5,lv:.4,ma:.3,gm:.3,nt:.1};
+const RUNF=Object.fromEntries(Object.entries(ABIL).map(([k,v])=>[k,.7+.3*v]));
 const RUNC={DM:1,CM:1,CAM:1,ST:.5,RW:.5,LW:.5,RM:.5,LM:.5,RB:.4,LB:.4,CB:.3,GK:.05},KM_BASE=5.2;
 const tw=n=>n===1?[1]:n===2?[.75,.25]:[.6,.2,...Array(n-2).fill(.2/(n-2))];
 function km(id,m){const x=m.pl.find(q=>q.p===id);if(!x||!x.pos.length)return null;const w=tw(x.pos.length);
   const outMin=((m.out||{})[id]||0)*SUB_MIN,share=Math.max(0,(MATCH_MIN-outMin)/MATCH_MIN);
-  return KM_BASE*share*(RUNF[id]??1)*x.pos.reduce((a,p,i)=>a+(RUNC[p]??.5)*w[i],0)}
+  let full=KM_BASE*(RUNF[id]??1)*x.pos.reduce((a,p,i)=>a+(RUNC[p]??.5)*w[i],0);
+  if(x.pos[0]!=='GK')full=Math.max(KM_FLOOR,full);
+  return full*share}
 function kmStats(id,ms){const v=ms.map(m=>km(id,m)).filter(x=>x!=null);return v.length?{avg:v.reduce((a,b)=>a+b,0)/v.length,tot:v.reduce((a,b)=>a+b,0)}:null}
 const fk=v=>v.toFixed(1).replace('.',',');
 function heat(id,ms){
