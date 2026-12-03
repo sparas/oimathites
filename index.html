@@ -151,7 +151,7 @@ tr.us td{font-weight:700;background:var(--hi)}
 const TEAM='Οι Μαθητές';
 // Θέσεις με σειρά από το περισσότερο στο λιγότερο παιγμένο. Θέσεις: GK · LB/CB/RB · LM/CM/RM/DM/CAM · LW/RW/ST  (pos:null = κύρια θέση από τους αγώνες)
 const P=[
- {id:'nt',n:'Νίκος Τέρμας',s:'Τέρμας',no:12,pos:null},
+ {id:'nt',n:'Νίκος Μάκος',s:'Μάκος',no:12,pos:null},
  {id:'ca',n:'Χρήστος Αναστασόπουλος',s:'Χ. Αναστασόπουλος',no:1,pos:null},
  {id:'sa',n:'Σπύρος Αραβανής',s:'Αραβανής',no:9,pos:null},
  {id:'kk',n:'Κωνσταντίνος Κακούρης',s:'Κακούρης',no:8,pos:null},
@@ -168,16 +168,16 @@ const P=[
 // Συμμετοχή: p, pos[], s (1 βασικός, 0 αλλαγή, null άγνωστο), g, a, r (βαθμός ή null), y, rc
 const e=(p,o={})=>({p,pos:[],s:null,g:0,a:0,r:null,y:0,rc:0,...o});
 const M=[
- {md:1,date:null,fm:'3-2-1',opp:'UNITED',gf:4,ga:7,ff:false,motm:null,full:true,guestGK:true,il:['sth'],
+ {md:1,date:null,fm:'3-2-1',out:{ca:2,ma:2,gm:2,vm:1},opp:'UNITED',gf:4,ga:7,ff:false,motm:null,full:true,guestGK:true,il:['sth'],
   pl:[e('dk',{pos:['RB'],r:7.7}),e('vm',{pos:['CB','CM'],r:7.3}),e('gm',{pos:['LB'],r:6.0}),e('kk',{pos:['CM','RM'],r:8.5}),
       e('mr',{pos:['CM'],r:7.8}),e('ma',{pos:['ST'],r:6.8}),e('ca',{pos:['ST','LB'],r:7.2})],subs:[],
   ev:[['ca','vm'],['kk','mr'],['kk',null],['mr','kk']]},
- {md:2,date:null,fm:'2-3-1',opp:'TIFOSI',gf:3,ga:4,ff:false,motm:null,full:true,il:[],
+ {md:2,date:null,fm:'2-3-1',out:{sa:2.5,lv:1.5,dk:2,xk:2},opp:'TIFOSI',gf:3,ga:4,ff:false,motm:null,full:true,il:[],
   pl:[e('nt',{pos:['GK'],r:7.7}),e('dk',{pos:['RB'],r:7.5}),e('xk',{pos:['RB','RM','ST'],r:6.5}),e('sa',{pos:['ST','LM','LB','RW','LW'],r:6.2,y:1}),
       e('vm',{pos:['CM','CB','RM'],r:7.0}),e('ka',{pos:['ST','LW','RW'],r:9.0}),e('kk',{pos:['CM','LM','RM'],r:7.8}),e('lv',{pos:['CB','DM'],r:7.7})],subs:[],
   ev:[['ka','kk'],['ka','dk'],['ka',null]]},
  {md:3,date:null,opp:'Ομάδα 3',gf:3,ga:0,ff:true,motm:null,full:false,il:[],pl:[],subs:[],ev:[]},
- {md:4,date:null,fm:'3-1-2',opp:'Ομάδα 4',gf:5,ga:7,ff:false,motm:null,full:true,il:[],
+ {md:4,date:null,fm:'3-1-2',out:{sa:1,xk:1,gm:2,ma:1},opp:'Ομάδα 4',gf:5,ga:7,ff:false,motm:null,full:true,il:[],
   pl:[e('nt',{pos:['GK'],r:6.7}),e('dk',{pos:['RB'],r:6.7}),e('ma',{pos:['CB'],r:6.4}),e('gm',{pos:['LB'],r:6.0}),
       e('mr',{pos:['ST','CB','LB','LM'],r:7.3}),e('xk',{pos:['RB','RM'],r:7.7}),e('sa',{pos:['ST','LB','RW','RM','LW'],r:8.0}),e('kk',{pos:['DM','CM','CAM','ST','CB'],r:9.3})],subs:[],
   ev:[['kk','mr'],['xk','kk'],['xk','kk'],['sa','kk'],['sa','kk']]}
@@ -390,10 +390,13 @@ function hpts(id,m){const pts=[],x=m.pl.find(q=>q.p===id);if(!x)return null;cons
     for(let k=0;k<4;k++){const an=rnd()*6.283,d=4+rnd()*7;pts.push([cx+Math.cos(an)*d*1.2,cy+Math.sin(an)*d,w*.55,8])}});
   return pts}
 // Εκτίμηση χλμ: συντελεστής θέσης × % χρόνου, 1,00 = 5,2 χλμ (CM όλο το ματς, ~55')
+// out: πόσες φορές βγήκε αλλαγή (κάθε αλλαγή = 5'), αγώνας 55'· RUNF: προσωπικός συντελεστής τρεξίματος (1 = κανονικός)
+const SUB_MIN=5,MATCH_MIN=55,RUNF={};
 const RUNC={DM:1,CM:1,CAM:1,ST:.5,RW:.5,LW:.5,RM:.5,LM:.5,RB:.4,LB:.4,CB:.3,GK:.05},KM_BASE=5.2;
 const tw=n=>n===1?[1]:n===2?[.75,.25]:[.6,.2,...Array(n-2).fill(.2/(n-2))];
 function km(id,m){const x=m.pl.find(q=>q.p===id);if(!x||!x.pos.length)return null;const w=tw(x.pos.length);
-  return KM_BASE*x.pos.reduce((a,p,i)=>a+(RUNC[p]??.5)*w[i],0)}
+  const outMin=((m.out||{})[id]||0)*SUB_MIN,share=Math.max(0,(MATCH_MIN-outMin)/MATCH_MIN);
+  return KM_BASE*share*(RUNF[id]??1)*x.pos.reduce((a,p,i)=>a+(RUNC[p]??.5)*w[i],0)}
 function kmStats(id,ms){const v=ms.map(m=>km(id,m)).filter(x=>x!=null);return v.length?{avg:v.reduce((a,b)=>a+b,0)/v.length,tot:v.reduce((a,b)=>a+b,0)}:null}
 const fk=v=>v.toFixed(1).replace('.',',');
 function heat(id,ms){
@@ -488,7 +491,7 @@ function render(){
     $('#side').innerHTML=`<h3>${st.view==='ast'?'Ασίστ σε':'Ασίστ από'}</h3>${T.length?`<ul>${T.map(([i,n])=>`<li style="display:flex;justify-content:space-between;gap:8px"><span>${st.view==='ast'?'→':'←'} ${nm(i)}</span><b>${n}</b></li>`).join('')}</ul>`:'<p>Καμία καταγραφή.</p>'}${st.view==='gls'?`<p>Γκολ χωρίς ασίστ ή χωρίς στοιχείο: <b>${NET.solo}</b></p>`:''}<p>${isMd?'Αγωνιστική '+m.md:'Σύνολο χρονιάς'}</p>`;
   }else if(isMd){const nm=i=>esc(PM[i].n);
     if(m.ff)$('#side').innerHTML=`<h3>Στα χαρτιά</h3><p>Ο αντίπαλος δεν κατέβηκε. Το 3–0 μετράει στη βαθμολογία, όχι στα ατομικά στατιστικά.</p>`;
-    else $('#side').innerHTML=`<h3>Αλλαγές</h3>${m.subs.length?`<ul>${m.subs.slice().sort((a,c)=>a[2]-c[2]).map(([i,o,mn])=>`<li><span class="min">${mn}'</span><span class="in">▲ ${nm(i)}</span><span class="out">▼ ${nm(o)}</span></li>`).join('')}</ul>`:'<p>Δεν έχουν δοθεί αλλαγές.</p>'}${BENCH.length?`<h3>Πάγκος</h3><p>${BENCH.map(i=>nm(i)+' '+rchip(m.pl.find(x=>x.p===i).r)).join('<br>')}</p>`:''}<h3>Player of the match</h3><p>${m.motm.length?m.motm.map(i=>ico('crown','POM')+' '+nm(i)).join('<br>'):'—'}</p>${(m.il||[]).length?`<h3>Εκτός (IL)</h3><p>${m.il.map(i=>`<b class="il">${nm(i)}</b>`).join(', ')}</p>`:''}${m.guestGK?'<p>Τέρμα: παίκτης εκτός ρόστερ (Τ).</p>':''}`;
+    else $('#side').innerHTML=`<h3>Αλλαγές</h3>${Object.keys(m.out||{}).length?`<ul>${Object.entries(m.out).sort((a,b)=>b[1]-a[1]).map(([i,n])=>`<li style="display:flex;justify-content:space-between;gap:8px"><span>${nm(i)}</span><b>${String(n).replace('.',',')}× · ${String(n*SUB_MIN).replace('.',',')}'</b></li>`).join('')}</ul>`:m.subs.length?`<ul>${m.subs.slice().sort((a,c)=>a[2]-c[2]).map(([i,o,mn])=>`<li><span class="min">${mn}'</span><span class="in">▲ ${nm(i)}</span><span class="out">▼ ${nm(o)}</span></li>`).join('')}</ul>`:'<p>Δεν έχουν δοθεί αλλαγές.</p>'}${BENCH.length?`<h3>Πάγκος</h3><p>${BENCH.map(i=>nm(i)+' '+rchip(m.pl.find(x=>x.p===i).r)).join('<br>')}</p>`:''}<h3>Player of the match</h3><p>${m.motm.length?m.motm.map(i=>ico('crown','POM')+' '+nm(i)).join('<br>'):'—'}</p>${(m.il||[]).length?`<h3>Εκτός (IL)</h3><p>${m.il.map(i=>`<b class="il">${nm(i)}</b>`).join(', ')}</p>`:''}${m.guestGK?'<p>Τέρμα: παίκτης εκτός ρόστερ (Τ).</p>':''}`;
   }else{
     $('#side').innerHTML='';if(0)$('#side').innerHTML=`<h3>Αγωνιστικές</h3><ul>${M.map(x=>{const rs=res(x);return `<li style="display:block"><button class="mdb" data-md="${x.md}"><span class="dot ${rs}"></span>${x.md}. ${esc(x.opp)}${x.ff?' *':''}<b>${x.gf}–${x.ga}</b></button></li>`}).join('')}</ul>${M.some(x=>x.ff)?'<p>* στα χαρτιά</p>':''}`;
   }
