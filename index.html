@@ -394,7 +394,7 @@ function hpts(id,m){const pts=[],x=m.pl.find(q=>q.p===id);if(!x)return null;cons
 // προφίλ τρεξίματος: 0,7 + 0,3 × ικανότητα (Κακούρης/Στέφανος 2 … τέρμα 0,1)
 // κλίμακα για παίκτη γηπέδου σε 55': χλμ = 1,1 + (1 − 1,1/6) × εκτίμηση → όλοι ανεβαίνουν, οι χαμηλοί περισσότερο, κανείς δεν πέφτει
 const SUB_MIN=5,MATCH_MIN=55,KM_A=1.1,KM_B=1-1.1/6;
-const ABIL={kk:2,sth:2,ca:.65,vm:1,sa:.65,mr:.65,ka:.6,xk:.55,dk:.5,lv:.4,ma:.3,gm:.3,nt:.1};
+const ABIL={kk:2,sth:2,ca:.65,vm:1,sa:.65,mr:.65,ka:.6,xk:.55,dk:.5,lv:.4,ma:.3,gm:.45,nt:.1};
 const RUNF=Object.fromEntries(Object.entries(ABIL).map(([k,v])=>[k,.7+.3*v]));
 const RUNC={DM:1,CM:1,CAM:1,ST:.5,RW:.5,LW:.5,RM:.5,LM:.5,RB:.4,LB:.4,CB:.3,GK:.05},KM_BASE=5.2;
 const tw=n=>n===1?[1]:n===2?[.75,.25]:[.6,.2,...Array(n-2).fill(.2/(n-2))];
