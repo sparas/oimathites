@@ -1,0 +1,33 @@
+name: Build APK
+on:
+  workflow_dispatch:
+  push:
+    paths: ['android/**', '.github/workflows/apk.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.7' }
+      - name: Signing key (created on the runner, never stored in the repo)
+        run: |
+          echo "KS_PASS=$(openssl rand -hex 16)" >> "$GITHUB_ENV"
+          echo "KS_PATH=$RUNNER_TEMP/ks.jks" >> "$GITHUB_ENV"
+      - name: Create keystore
+        run: keytool -genkeypair -keystore "$KS_PATH" -alias oimathites -keyalg RSA -keysize 2048 -validity 10000 -storepass "$KS_PASS" -keypass "$KS_PASS" -dname "CN=Oi Mathites, C=GR"
+      - name: Build
+        working-directory: android
+        run: gradle assembleRelease --no-daemon
+      - run: cp android/app/build/outputs/apk/release/app-release.apk oimathites.apk
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk
+          name: Οι Μαθητές (Android)
+          body: Εφαρμογή Android. Το περιεχόμενο ενημερώνεται αυτόματα από https://sparas.github.io/oimathites/
+          files: oimathites.apk
+          make_latest: true
