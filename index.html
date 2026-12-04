@@ -103,6 +103,17 @@ tr.us td{font-weight:700;background:var(--hi)}
 .pitchrow.solo{grid-template-columns:minmax(0,1fr)}.side[hidden]{display:none}
 .mds{display:flex;gap:8px;margin-top:12px;padding-bottom:4px}.mdc{flex:0 0 150px;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:8px 10px;cursor:pointer;font:500 13px/1.35 Barlow,sans-serif;color:var(--ink)}.mdc:hover,.mdc.on{border-color:var(--gold);background:var(--hi)}.mdc b{font:700 18px "Barlow Condensed",sans-serif}.mdc small{display:block;color:var(--mute);font-size:12px;margin-top:2px}.mdc .dot{display:inline-block;margin-right:5px;vertical-align:1px}
 .benchrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px;font-size:13px;color:var(--mute)}.benchrow:empty{display:none}.benchrow button{min-height:36px;padding:0 12px;border-radius:18px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 14px Barlow,sans-serif;cursor:pointer}.benchrow button:hover{border-color:var(--gold);background:var(--hi)}
+.mnav{display:none}
+@media(max-width:900px){
+ body{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+ .mnav{display:grid;grid-template-columns:repeat(3,1fr);position:fixed;left:0;right:0;bottom:0;z-index:20;background:#fbfaf8;border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -6px 18px rgba(0,0,0,.06)}
+ .mnav button{display:grid;justify-items:center;gap:2px;min-height:52px;border:0;background:none;color:var(--mute);font:600 12px Barlow,sans-serif;cursor:pointer;border-radius:12px}
+ .mnav svg{width:24px;height:24px}
+ .mnav button.on{color:var(--top);background:var(--hi)}
+ body[data-tab=team] [data-mt]:not([data-mt=team]),body[data-tab=roster] [data-mt]:not([data-mt=roster]),body[data-tab=md] [data-mt]:not([data-mt=md]){display:none!important}
+ body[data-tab=md] .mds{flex-direction:column;overflow:visible}body[data-tab=md] .mdc{flex:none;width:100%}
+ .grid{gap:14px;padding-top:14px}.leftcol{gap:14px}
+}
 .tabs button.on{background:var(--top);border-color:var(--top);color:var(--yel)}
 .ic{width:17px;height:17px;vertical-align:-3px;color:var(--ink)}th .ic{color:var(--mute)}th.on .ic{color:var(--ink)}
 .pos{font:700 13px "Barlow Condensed",sans-serif;color:var(--mute)}
@@ -124,30 +135,35 @@ tr.us td{font-weight:700;background:var(--hi)}
 </header>
 <main class="grid">
   <div class="leftcol">
-  <section class="roster card">
+  <section class="roster card" data-mt="roster">
     <div class="rhead"><h2 id="rT">Ρόστερ</h2><div class="tabs" id="rtabs"><button data-r="tot">Σύνολο χρονιάς</button><button data-r="avg">ΜΟ χρονιάς</button></div></div>
     <div class="scroll"><table id="tbl"><thead><tr>
       <th data-k="pos" class="l">Θέση</th><th data-k="no" class="l">#</th><th data-k="n" class="l">Παίκτης</th><th data-k="ap" title="Συμμετοχές" data-i="pitch"></th><th data-k="g" title="Γκολ" data-i="ball"></th><th data-k="a" title="Ασίστ" data-i="boot"></th><th data-k="cs" title="Ανέπαφη εστία" data-i="glove"></th><th data-k="y" title="Κίτρινες" data-i="yc"></th><th data-k="rc" title="Κόκκινες" data-i="rcd"></th><th data-k="avg" title="ΜΟ απόδοσης" data-i="star"></th><th data-k="mv" title="Player of the match" data-i="crown"></th><th data-k="km" title="Χλμ (εκτίμηση)" data-i="run"></th>
     </tr></thead><tbody></tbody></table></div>
     <p class="note" id="rNote"></p>
   </section>
-  <div class="card"><h2>Κατατάξεις</h2><div class="tabs" id="tabs"></div><div class="scroll"><table id="ld"></table></div><button class="close" id="ldMore" style="margin-top:10px;width:100%" hidden></button></div>
+  <div class="card" data-mt="team"><h2>Κατατάξεις</h2><div class="tabs" id="tabs"></div><div class="scroll"><table id="ld"></table></div><button class="close" id="ldMore" style="margin-top:10px;width:100%" hidden></button></div>
   </div>
   <section class="pitchwrap">
-    <div class="score" id="score"></div>
-    <div class="seg" id="seg" hidden><button data-v="heat">Heatmap</button><button data-v="ast">Ασίστ που έδωσε</button><button data-v="gls">Γκολ: ποιος έδωσε ασίστ</button></div>
-    <div class="pitchrow">
+    <div class="score" id="score" data-mt="team"></div>
+    <div class="seg" id="seg" data-mt="team" hidden><button data-v="heat">Heatmap</button><button data-v="ast">Ασίστ που έδωσε</button><button data-v="gls">Γκολ: ποιος έδωσε ασίστ</button></div>
+    <div class="pitchrow" data-mt="team">
       <div class="pitch"><svg id="pitch" viewBox="0 0 68 104" role="img" aria-label="Γήπεδο"></svg></div>
       <aside class="side card" id="side"></aside>
     </div>
-    <div class="benchrow" id="bench"></div>
-    <div class="pp-card card" id="pp"></div>
-    <div class="mds scroll" id="mds"></div>
+    <div class="benchrow" id="bench" data-mt="team"></div>
+    <div class="pp-card card" id="pp" data-mt="team"></div>
+    <div class="mds scroll" id="mds" data-mt="md"></div>
     <div class="below">
-      <div class="card" id="lgCard"><h2>Βαθμολογία πρωταθλήματος</h2><div class="scroll"><table id="lg"></table></div><p class="note" id="lgNote"></p></div>
+      <div class="card" id="lgCard" data-mt="md"><h2>Βαθμολογία πρωταθλήματος</h2><div class="scroll"><table id="lg"></table></div><p class="note" id="lgNote"></p></div>
     </div>
   </section>
 </main>
+<nav class="mnav" id="mnav" aria-label="Ενότητες">
+  <button data-tab="team"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 4v16M3 9.5h3v5H3M21 9.5h-3v5h3" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="2.4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>Ομάδα</button>
+  <button data-tab="roster"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Ρόστερ</button>
+  <button data-tab="md"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 10h16M9 3v4M15 3v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Αγωνιστικές</button>
+</nav>
 <script>
 {
 const TEAM='Οι Μαθητές';
@@ -561,7 +577,11 @@ function render(){
 }
 
 $('#seg').addEventListener('click',ev=>{const bt=ev.target.closest('[data-v]');if(bt){st.view=bt.dataset.v;render()}});
-const pick=id=>{st.sel=st.sel===id?null:id;render();if(st.sel&&innerWidth<900)$('.pitchwrap').scrollIntoView({behavior:'smooth'})};
+// κινητό: κάτω μπάρα με Ομάδα / Ρόστερ / Αγωνιστικές
+const setTab=t=>{document.body.dataset.tab=t;document.querySelectorAll('#mnav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));scrollTo({top:0})};
+setTab('team');
+$('#mnav').addEventListener('click',ev=>{const b=ev.target.closest('[data-tab]');if(b)setTab(b.dataset.tab)});
+const pick=id=>{st.sel=st.sel===id?null:id;render();if(st.sel&&innerWidth<900){setTab('team');$('.pitchwrap').scrollIntoView({behavior:'smooth'})}};
 $('#selMd').addEventListener('change',ev=>{const v=ev.target.value;st.md=v==='all'?'all':+v;if(st.md==='all'&&st.mode==='xi')st.mode='ap';else if(st.md!=='all'&&st.mode==='ap')st.mode='xi';render()});
 $('#selMode').addEventListener('change',ev=>{st.mode=ev.target.value;st.sel=null;render()});
 $('#tbl thead').addEventListener('click',ev=>{const k=ev.target.closest('th')?.dataset.k;if(!k)return;st.dir=st.sort===k?-st.dir:(k==='n'||k==='no'?1:-1);st.sort=k;render()});
@@ -572,7 +592,7 @@ $('#pitch').addEventListener('keydown',ev=>{if(ev.key==='Enter'){const g=ev.targ
 $('#side').addEventListener('click',ev=>{const bt=ev.target.closest('[data-md]');if(bt){st.md=+bt.dataset.md;if(st.mode==='ap')st.mode='xi';render()}});
 $('#bench').addEventListener('click',ev=>{const bt=ev.target.closest('[data-id]');if(bt){st.sel=bt.dataset.id;render()}});
 $('#rtabs').addEventListener('click',ev=>{const bt=ev.target.closest('[data-r]');if(bt){st.rmode=bt.dataset.r;render()}});
-$('#mds').addEventListener('click',ev=>{const bt=ev.target.closest('[data-md]');if(!bt)return;const v=bt.dataset.md;st.md=v==='all'?'all':+v;if(st.md==='all'&&st.mode==='xi')st.mode='ap';else if(st.md!=='all'&&st.mode==='ap')st.mode='xi';render()});
+$('#mds').addEventListener('click',ev=>{const bt=ev.target.closest('[data-md]');if(!bt)return;const v=bt.dataset.md;st.md=v==='all'?'all':+v;if(st.md==='all'&&st.mode==='xi')st.mode='ap';else if(st.md!=='all'&&st.mode==='ap')st.mode='xi';render();if(innerWidth<900)setTab('team')});
 $('#tabs').addEventListener('click',ev=>{const bt=ev.target.closest('[data-t]');if(bt){st.tab=bt.dataset.t;st.ldAll=false;render()}});
 $('#ldMore').addEventListener('click',()=>{st.ldAll=!st.ldAll;render()});
 render();
