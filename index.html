@@ -198,7 +198,12 @@ const M=[
  {md:4,date:null,fm:'3-1-2',outm:{gm:17,ma:10,xk:8,mr:5,sa:5,dk:5},opp:'Ομάδα 4',gf:5,ga:7,ff:false,motm:null,full:true,il:[],
   pl:[e('nt',{pos:['GK'],r:6.7}),e('dk',{pos:['RB'],r:6.7}),e('ma',{pos:['CB'],r:6.4}),e('gm',{pos:['LB'],r:6.0}),
       e('mr',{pos:['ST','CB','LB','LM'],r:7.3}),e('xk',{pos:['RB','RM'],r:7.7}),e('sa',{pos:['ST','LB','RW','RM','LW'],r:8.0}),e('kk',{pos:['DM','CM','CAM','ST','CB'],r:9.3})],subs:[],
-  ev:[['kk','mr'],['xk','kk'],['xk','kk'],['sa','kk'],['sa','kk']]}
+  ev:[['kk','mr'],['xk','kk'],['xk','kk'],['sa','kk'],['sa','kk']]},
+ {md:5,date:null,fm:'3-2-1',outm:{dk:35,xk:30,ca:27,sa:23,kk:20,ma:10,vm:5},opp:'Ομάδα 5',gf:7,ga:7,ff:false,motm:null,full:true,il:[],
+  pl:[e('nt',{pos:['GK'],r:6.5}),e('mr',{pos:['CB','RB'],r:8.5}),e('kk',{pos:['CM','CAM','DM'],r:7.5}),e('ca',{pos:['LB','LWB'],r:7.7}),
+      e('ma',{pos:['LB'],r:8.0}),e('ka',{pos:['ST'],r:9.8}),e('sa',{pos:['CM','DM','RB'],r:8.2,y:1}),e('dk',{pos:['RB'],r:7.3}),
+      e('vm',{pos:['CB','CM','CAM'],r:8.3}),e('xk',{pos:['CM','RW'],r:7.0})],subs:[],
+  ev:[['ka','mr'],['ka','kk'],['ka','vm'],['ka',null],['sa','ka'],['ca','xk'],['vm',null]]}
 ];
 // Player of the match: αυτόματα όποιος έχει τον υψηλότερο βαθμό (ισοβαθμία: όλοι)
 // παίκτες με il:true μπαίνουν IL σε κάθε αγώνα που δεν έπαιξαν
@@ -219,8 +224,8 @@ const LEAGUE=[
  ['ΟΙ ΜΑΘΗΤΕΣ',0,-3,7,10,2,0,2,0]
 ];
 
-const POS={GK:[34,90],LB:[12,64],CB:[34,65],RB:[56,64],DM:[34,54],LM:[11,42],CM:[34,42],RM:[57,42],CAM:[34,33],LW:[13,22],RW:[55,22],ST:[34,17]};
-const LINE={GK:'G',LB:'D',CB:'D',RB:'D',DM:'M',LM:'M',CM:'M',RM:'M',CAM:'M',LW:'F',RW:'F',ST:'F'};
+const POS={GK:[34,90],LWB:[10,52],RWB:[58,52],LB:[12,64],CB:[34,65],RB:[56,64],DM:[34,54],LM:[11,42],CM:[34,42],RM:[57,42],CAM:[34,33],LW:[13,22],RW:[55,22],ST:[34,17]};
+const LINE={GK:'G',LWB:'D',RWB:'D',LB:'D',CB:'D',RB:'D',DM:'M',LM:'M',CM:'M',RM:'M',CAM:'M',LW:'F',RW:'F',ST:'F'};
 // στο σύνολο χρονιάς στο τέρμα μπαίνει πάντα ο Νίκος
 const GK_SEASON='nt';
 // σύστημα 3-2-1
@@ -417,7 +422,7 @@ const KM_K=1.087;
 const playMin=(id,m)=>m.pl.some(x=>x.p===id)?Math.max(0,MATCH_MIN-((m.outm||{})[id]||0)):0;
 const ABIL={kk:2,sth:2,ca:.65,vm:1,sa:.65,mr:.65,ka:.6,xk:.55,dk:.5,lv:.4,ma:.3,gm:.45,nt:.1};
 const RUNF=Object.fromEntries(Object.entries(ABIL).map(([k,v])=>[k,.7+.3*v]));
-const RUNC={DM:1,CM:1,CAM:1,ST:.5,RW:.5,LW:.5,RM:.5,LM:.5,RB:.4,LB:.4,CB:.3,GK:.05},KM_BASE=5.2;
+const RUNC={LWB:.5,RWB:.5,DM:1,CM:1,CAM:1,ST:.5,RW:.5,LW:.5,RM:.5,LM:.5,RB:.4,LB:.4,CB:.3,GK:.05},KM_BASE=5.2;
 const tw=n=>n===1?[1]:n===2?[.75,.25]:[.6,.2,...Array(n-2).fill(.2/(n-2))];
 function km(id,m){const x=m.pl.find(q=>q.p===id);if(!x||!x.pos.length)return null;const w=tw(x.pos.length);
   const share=playMin(id,m)/REF_MIN;
@@ -457,7 +462,7 @@ function render(){
   const kmv=s=>{const k=kmStats(s.id,ms);return k?(isMd||AV?k.avg:k.tot):null};
   const per=(s,k)=>AV?(s.ap?s[k]/s.ap:0):s[k];
   const fa=v=>v?(AV?f2(v).replace(/0$/,'').replace(/,0$/,''):v):'–';
-  const PORD=['GK','LB','CB','RB','DM','LM','CM','RM','CAM','LW','RW','ST'];
+  const PORD=['GK','LWB','LB','CB','RB','RWB','DM','LM','CM','RM','CAM','LW','RW','ST'];
   const val=(s,k)=>k==='no'?PM[s.id].no:k==='n'?PM[s.id].n:k==='pos'?(prim(s.id)?PORD.indexOf(prim(s.id)):99):k==='avg'?(s.avg??-1):k==='km'?(kmv(s)??-1):['g','a','cs','y','rc','mv'].includes(k)?per(s,k):s[k];
   document.querySelectorAll('#tbl th').forEach(th=>th.classList.toggle('on',th.dataset.k===st.sort));
   let body;
