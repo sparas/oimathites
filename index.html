@@ -497,7 +497,9 @@ function render(){
   const per=(s,k)=>AV?(s.ap?s[k]/s.ap:0):s[k];
   const fa=v=>v?(AV?f2(v).replace(/0$/,'').replace(/,0$/,''):v):'–';
   const PORD=['GK','CB','RB','RWB','LB','LWB','DM','CM','CAM','RM','LM','RW','LW','ST'];
-  const val=(s,k)=>k==='no'?PM[s.id].no:k==='n'?PM[s.id].n:k==='pos'?(prim(s.id)?PORD.indexOf(prim(s.id)):99):k==='avg'?(s.avg??-1):k==='km'?(kmv(s)??-1):['g','a','cs','y','rc','mv'].includes(k)?per(s,k):s[k];
+  // θέση: στην αγωνιστική η κύρια θέση εκείνου του αγώνα, στο σύνολο η πιο συχνή κύρια θέση
+  const posNow=id=>{const x=isMd?m.pl.find(q=>q.p===id):null;return x&&x.pos[0]?x.pos[0]:prim(id)};
+  const val=(s,k)=>k==='no'?PM[s.id].no:k==='n'?PM[s.id].n:k==='pos'?(posNow(s.id)?PORD.indexOf(posNow(s.id)):99):k==='avg'?(s.avg??-1):k==='km'?(kmv(s)??-1):['g','a','cs','y','rc','mv'].includes(k)?per(s,k):s[k];
   document.querySelectorAll('#tbl th').forEach(th=>th.classList.toggle('on',th.dataset.k===st.sort));
   let body;
   if(isMd&&m.ff)body=`<tr><td colspan="12" class="empty"><b>Ο αγώνας κερδήθηκε στα χαρτιά (${m.gf}–${m.ga}).</b> Δεν υπάρχουν παίκτες ή στατιστικά για αυτή την αγωνιστική.</td></tr>`;
@@ -508,7 +510,7 @@ function render(){
     body=list.map(s=>{const p=PM[s.id],x=isMd?m.pl.find(q=>q.p===s.id):null;
       if(isMd&&!x)return `<tr data-id="${esc(s.id)}" tabindex="0" class="${st.sel===s.id?'sel':''}"><td class="l"><span class="pos">${esc(prim(s.id)||'—')}</span></td><td class="l"><span class="no">${esc(p.no)}</span></td><td class="l"><span class="pn">${esc(p.n)}</span></td><td><b class="il">IL</b></td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>—</td><td>–</td><td>–</td></tr>`;
       const ap=isMd?(x.s===1?'Β':x.s===0?'Α':'✓'):(p.il&&!s.ap?'<b class="il">IL</b>':s.ap);
-      const ps=prim(s.id),mp=isMd&&x.pos.length&&x.pos.join('/')!==ps?x.pos.join('/'):'';const z=v=>v||'–';
+      const ps=posNow(s.id),mp=isMd&&x.pos.length>1?x.pos.slice(1).join('/'):'';const z=v=>v||'–';
       return `<tr data-id="${esc(s.id)}" tabindex="0" class="${st.sel===s.id?'sel':''}"><td class="l"><span class="pos">${esc(ps||'—')}</span></td><td class="l"><span class="no">${esc(p.no)}</span></td><td class="l"><span class="pn">${esc(p.n)}</span>${mp?`<span class="pp">${esc(mp)}</span>`:''}</td><td>${ap}</td><td>${fa(per(s,'g'))}</td><td>${fa(per(s,'a'))}</td><td>${fa(per(s,'cs'))}</td><td>${fa(per(s,'y'))}</td><td>${fa(per(s,'rc'))}</td><td>${rchip(s.avg)}</td><td>${s.mv?(isMd?ico('crown','POM'):fa(per(s,'mv'))):'–'}</td><td>${kmv(s)==null?'–':fk(kmv(s))}</td></tr>`}).join('')
       ||`<tr><td colspan="12" class="empty">Δεν έχουν καταχωρηθεί παρόντες.</td></tr>`;
   }
