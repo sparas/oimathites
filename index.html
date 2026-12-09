@@ -114,6 +114,10 @@ tr.us td{font-weight:700;background:var(--hi)}
  body[data-tab=md] .mds{flex-direction:column;overflow:visible}body[data-tab=md] .mdc{flex:none;width:100%}
  .grid{gap:14px;padding-top:14px}.leftcol{gap:14px}
 }
+.mds.allm{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;overflow:visible}
+.rnd{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px}.rnd h4{margin:0 0 6px;font:700 15px "Barlow Condensed",sans-serif;color:var(--mute)}
+.mrow{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;width:100%;padding:5px 4px;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:500 13px Barlow,sans-serif;text-align:left}
+.mrow span:last-child{text-align:right}.mrow b{font:700 16px "Barlow Condensed",sans-serif;white-space:nowrap}.mrow.ours{background:var(--hi);border-radius:8px;font-weight:700}button.mrow{cursor:pointer}
 .tabs button.on{background:var(--top);border-color:var(--top);color:var(--yel)}
 .ic{width:17px;height:17px;vertical-align:-3px;color:var(--ink)}th .ic{color:var(--mute)}th.on .ic{color:var(--ink)}
 .pos{font:700 13px "Barlow Condensed",sans-serif;color:var(--mute)}
@@ -153,9 +157,10 @@ tr.us td{font-weight:700;background:var(--hi)}
     </div>
     <div class="benchrow" id="bench" data-mt="team"></div>
     <div class="pp-card card" id="pp" data-mt="team"></div>
+    <div class="tabs" id="mdsTabs" data-mt="md" style="margin-top:12px"><button data-f="ours">Δικές μας</button><button data-f="all">Όλες</button></div>
     <div class="mds scroll" id="mds" data-mt="md"></div>
     <div class="below">
-      <div class="card" id="lgCard" data-mt="md"><h2>Βαθμολογία πρωταθλήματος</h2><div class="scroll"><table id="lg"></table></div><p class="note" id="lgNote"></p></div>
+      <div class="card" id="lgCard" data-mt="md"><h2>Πρωτάθλημα · Τρίτη αργά</h2><div class="tabs" id="lgTabs"><button data-l="table">Βαθμολογία</button><button data-l="odds">Αποδόσεις</button></div><div class="scroll"><table id="lg"></table></div><p class="note" id="lgNote"></p></div>
     </div>
   </section>
 </main>
@@ -186,20 +191,20 @@ const P=[
 // Συμμετοχή: p, pos[], s (1 βασικός, 0 αλλαγή, null άγνωστο), g, a, r (βαθμός ή null), y, rc
 const e=(p,o={})=>({p,pos:[],s:null,g:0,a:0,r:null,y:0,rc:0,...o});
 const M=[
- {md:1,date:null,fm:'3-2-1',outm:{ca:13,ma:13,gm:19,vm:5},opp:'UNITED',gf:4,ga:7,ff:false,motm:null,full:true,guestGK:true,il:['sth'],
+ {md:1,date:'2026-11-10',fm:'3-2-1',outm:{ca:13,ma:13,gm:19,vm:5},opp:'UNITED',gf:4,ga:6,ff:false,motm:null,full:true,guestGK:true,il:['sth'],
   pl:[e('dk',{pos:['RB'],r:7.7}),e('vm',{pos:['CB','CM'],r:7.3}),e('gm',{pos:['LB'],r:6.0}),e('kk',{pos:['CM','RM'],r:8.5}),
       e('mr',{pos:['CM'],r:7.8}),e('ma',{pos:['ST'],r:6.8}),e('ca',{pos:['ST','LB'],r:7.2})],subs:[],
   ev:[['ca','vm'],['kk','mr'],['kk',null],['mr','kk']]},
- {md:2,date:null,fm:'2-3-1',outm:{sa:16,lv:7,dk:13.5,xk:13.5},opp:'TIFOSI',gf:3,ga:4,ff:false,motm:null,full:true,il:[],
+ {md:2,date:'2026-11-17',fm:'2-3-1',outm:{sa:16,lv:7,dk:13.5,xk:13.5},opp:'TIFOSI',gf:3,ga:4,ff:false,motm:null,full:true,il:[],
   pl:[e('nt',{pos:['GK'],r:7.7}),e('dk',{pos:['RB'],r:7.5}),e('xk',{pos:['RB','RM','ST'],r:6.5}),e('sa',{pos:['ST','LM','LB','RW','LW'],r:6.2,y:1}),
       e('vm',{pos:['CM','CB','RM'],r:7.0}),e('ka',{pos:['ST','LW','RW'],r:9.0}),e('kk',{pos:['CM','LM','RM'],r:7.8}),e('lv',{pos:['CB','DM'],r:7.7})],subs:[],
   ev:[['ka','kk'],['ka','dk'],['ka',null]]},
- {md:3,date:null,opp:'Ομάδα 3',gf:3,ga:0,ff:true,motm:null,full:false,il:[],pl:[],subs:[],ev:[]},
- {md:4,date:null,fm:'3-1-2',outm:{gm:17,ma:10,xk:8,mr:5,sa:5,dk:5},opp:'Ομάδα 4',gf:5,ga:7,ff:false,motm:null,full:true,il:[],
+ {md:3,date:'2026-11-24',opp:'NTOM',gf:5,ga:0,ff:true,motm:null,full:false,il:[],pl:[],subs:[],ev:[]},
+ {md:4,date:'2026-12-01',fm:'3-1-2',outm:{gm:17,ma:10,xk:8,mr:5,sa:5,dk:5},opp:'FC FRACTAL',gf:5,ga:7,ff:false,motm:null,full:true,il:[],
   pl:[e('nt',{pos:['GK'],r:6.7}),e('dk',{pos:['RB'],r:6.7}),e('ma',{pos:['CB'],r:6.4}),e('gm',{pos:['LB'],r:6.0}),
       e('mr',{pos:['ST','CB','LB','LM'],r:7.3}),e('xk',{pos:['RB','RM'],r:7.7}),e('sa',{pos:['ST','LB','RW','RM','LW'],r:8.0}),e('kk',{pos:['DM','CM','CAM','ST','CB'],r:9.3})],subs:[],
   ev:[['kk','mr'],['xk','kk'],['xk','kk'],['sa','kk'],['sa','kk']]},
- {md:5,date:null,fm:'3-2-1',outm:{dk:35,xk:30,ca:27,sa:23,kk:20,ma:10,vm:5},opp:'Ομάδα 5',gf:7,ga:7,ff:false,motm:null,full:true,il:[],
+ {md:5,date:'2026-12-08',fm:'3-2-1',outm:{dk:35,xk:30,ca:27,sa:23,kk:20,ma:10,vm:5},opp:'Ομάδα 5',gf:7,ga:7,ff:false,motm:null,full:true,il:[],
   pl:[e('nt',{pos:['GK'],r:6.5}),e('mr',{pos:['CB','RB'],r:8.5}),e('kk',{pos:['CM','CAM','DM'],r:7.8}),e('ca',{pos:['LB','LWB'],r:7.7}),
       e('ma',{pos:['LB'],r:8.0}),e('ka',{pos:['ST'],r:9.8}),e('sa',{pos:['CM','DM','RB'],r:8.2,y:1}),e('dk',{pos:['RB'],r:7.3}),
       e('vm',{pos:['CB','CM','CAM'],r:8.3}),e('xk',{pos:['CM','RW'],r:7.0})],subs:[],
@@ -212,17 +217,38 @@ M.forEach(m=>{const rs=m.pl.filter(x=>x.r!=null);const mx=Math.max(...rs.map(x=>
 // ev: κάθε γκολ ως [σκόρερ, ασίστ ή null] → από εδώ βγαίνουν γκολ, ασίστ και τα βελάκια
 M.forEach(m=>{m.ev.flat().filter(Boolean).forEach(id=>{if(!m.pl.some(x=>x.p===id))m.pl.push(e(id))});
   m.pl.forEach(x=>{x.g=m.ev.filter(v=>v[0]===x.p).length;x.a=m.ev.filter(v=>v[1]===x.p).length})});
-// Βαθμολογία άλλων ομάδων: [Αγ, Ν, Ι, Η] ή null όσο δεν έχει δοθεί
-// Επίσημη βαθμολογία (socceractivity.gr): [ομάδα, βαθμοί, διαφορά, γκολ+, γκολ-, αγώνες, νίκες, ήττες, ισοπαλίες]
-const LEAGUE_US='ΟΙ ΜΑΘΗΤΕΣ';
-const LEAGUE_NOTE='Επίσημη βαθμολογία της διοργάνωσης. Για τους Μαθητές έχει περάσει μόνο τις 2 πρώτες αγωνιστικές.';
-const LEAGUE=[
- ['INTERTRADITIONAL',24,35,72,37,9,8,1,0],['TIFOSI',17,22,50,28,7,5,0,2],['UNITED',14,9,38,29,7,4,1,2],
- ['FC FRACTAL',13,0,35,35,7,4,2,1],['ΓΙΑΓΙΑΔΕΣ',10,2,32,30,5,3,1,1],['NTOM',9,5,36,31,5,3,2,0],
- ['TOP BOYZ',6,15,45,30,5,2,3,0],['ΤΑΛΑΙΠΩΡΙΑΚΟΣ',3,-10,16,26,4,1,3,0],['BACA F.C.',3,-11,9,20,3,1,2,0],
- ['ATHLETICO FC',1,-7,13,20,3,0,2,1],['ΠΑΡΑΓΚΑ',1,-17,23,40,6,0,5,1],['X FC',1,-20,28,48,7,0,6,1],
- ['ΟΙ ΜΑΘΗΤΕΣ',0,-3,7,10,2,0,2,0]
+// Πρωτάθλημα «Τρίτη αργά» (socceractivity.gr): όλοι οι αγώνες [γηπεδούχος, γκολ, γκολ, φιλοξενούμενος, ημερομηνία]
+// Η βαθμολογία, οι ενοποιημένες αγωνιστικές (μία ανά Τρίτη) και οι αποδόσεις βγαίνουν από εδώ
+const LG_US='ΟΙ ΜΑΘΗΤΕΣ';
+const LG_TEAMS=['INTERTRADITIONAL','TIFOSI','FC FRACTAL','ΓΙΑΓΙΑΔΕΣ','UNITED','NTOM','TOP BOYZ','BACA F.C.','ΟΙ ΜΑΘΗΤΕΣ','ΤΑΛΑΙΠΩΡΙΑΚΟΣ','ATHLETICO FC','ΠΑΡΑΓΚΑ','X FC'];
+const LM=[
+ ['FC FRACTAL',7,7,'X FC','2026-09-08'],['ΠΑΡΑΓΚΑ',5,12,'NTOM','2026-09-08'],['BAD BOYS',4,12,'INTERTRADITIONAL','2026-09-08'],
+ ['X FC',5,7,'NTOM','2026-09-15'],['UNITED',5,1,'X FC','2026-09-15'],
+ ['FC FRACTAL',4,10,'INTERTRADITIONAL','2026-09-22'],
+ ['FC FRACTAL',3,1,'UNITED','2026-09-29'],['X FC',4,6,'TIFOSI','2026-09-29'],['TOP BOYZ',19,2,'BAD BOYS','2026-09-29'],
+ ['UNITED',7,7,'INTEPEDIENTE','2026-10-06'],['NTOM',3,6,'TIFOSI','2026-10-06'],['TOP BOYZ',5,7,'INTERTRADITIONAL','2026-10-06'],['ATHLETICO FC',7,7,'UNITED','2026-10-06'],
+ ['ΠΑΡΑΓΚΑ',6,7,'INTERTRADITIONAL','2026-10-13'],['ΓΙΑΓΙΑΔΕΣ',6,5,'ΠΑΡΑΓΚΑ','2026-10-13'],
+ ['ΠΑΡΑΓΚΑ',6,6,'TIFOSI','2026-10-20'],['BACA F.C.',8,4,'ΤΑΛΑΙΠΩΡΙΑΚΟΣ','2026-10-20'],['ATHLETICO FC',2,8,'INTERTRADITIONAL','2026-10-20'],['TIFOSI',6,6,'ΓΙΑΓΙΑΔΕΣ','2026-10-20'],['NTOM',8,6,'X FC','2026-10-20'],
+ ['ΓΙΑΓΙΑΔΕΣ',10,6,'FC FRACTAL','2026-10-27'],['UNITED',4,1,'ΠΑΡΑΓΚΑ','2026-10-27'],['TIFOSI',12,2,'ΤΑΛΑΙΠΩΡΙΑΚΟΣ','2026-10-27'],['INTERTRADITIONAL',8,5,'TOP BOYZ','2026-10-27'],
+ ['BACA F.C.',1,11,'INTERTRADITIONAL','2026-11-03'],['FC FRACTAL',5,4,'ATHLETICO FC','2026-11-03'],['TOP BOYZ',10,5,'X FC','2026-11-03'],
+ ['FC FRACTAL',5,3,'ΤΑΛΑΙΠΩΡΙΑΚΟΣ','2026-11-10'],['ΟΙ ΜΑΘΗΤΕΣ',4,6,'UNITED','2026-11-10'],['NTOM',6,9,'ΓΙΑΓΙΑΔΕΣ','2026-11-10'],['INTERTRADITIONAL',4,10,'TIFOSI','2026-11-10'],
+ ['BACA F.C.',0,5,'FC FRACTAL','2026-11-17'],['TIFOSI',4,3,'ΟΙ ΜΑΘΗΤΕΣ','2026-11-17'],['ΤΑΛΑΙΠΩΡΙΑΚΟΣ',7,1,'ΓΙΑΓΙΑΔΕΣ','2026-11-17'],['UNITED',8,6,'TOP BOYZ','2026-11-17'],
+ ['TIFOSI',4,7,'BACA F.C.','2026-11-24'],['ΟΙ ΜΑΘΗΤΕΣ',5,0,'NTOM','2026-11-24'],['INTERTRADITIONAL',1,3,'ΓΙΑΓΙΑΔΕΣ','2026-11-24'],['FC FRACTAL',4,4,'NTOM','2026-11-24'],
+ ['BACA F.C.',1,8,'ΓΙΑΓΙΑΔΕΣ','2026-12-01'],['UNITED',7,10,'TIFOSI','2026-12-01'],['FC FRACTAL',7,5,'ΟΙ ΜΑΘΗΤΕΣ','2026-12-01'],
+ ['X FC',0,5,'INTERTRADITIONAL',null],['NEAPOLI FC',5,0,'ΠΑΡΑΓΚΑ',null]
 ];
+const ROUNDS=[...new Set(LM.map(x=>x[4]).filter(Boolean))].sort();
+function lgTable(){const t={};LG_TEAMS.forEach(n=>t[n]={t:n,ag:0,w:0,d:0,l:0,gf:0,ga:0});
+  LM.forEach(([h,a,b,o])=>[[h,a,b],[o,b,a]].forEach(([n,f,g])=>{const r=t[n];if(!r)return;r.ag++;r.gf+=f;r.ga+=g;f>g?r.w++:f<g?r.l++:r.d++}));
+  return Object.values(t).map(r=>({...r,pts:3*r.w+r.d,gd:r.gf-r.ga})).sort((a,b)=>b.pts-a.pts||b.gd-a.gd||b.gf-a.gf)}
+// Αποδόσεις (Poisson): επίθεση/άμυνα κάθε ομάδας από τα γκολ ανά αγώνα, με «φρένο» για λίγα ματς· εμείς πάντα γηπεδούχοι
+function lgOdds(){const T=lgTable(),tg=T.reduce((a,r)=>a+r.gf,0),tm=T.reduce((a,r)=>a+r.ag,0),avg=tg/tm,K=2;
+  const st=r=>({att:((r.gf+K*avg)/(r.ag+K))/avg,def:((r.ga+K*avg)/(r.ag+K))/avg});
+  const us=st(T.find(r=>r.t===LG_US));const pf=(l,k)=>{let p=Math.exp(-l);for(let i=1;i<=k;i++)p*=l/i;return p};
+  return T.filter(r=>r.t!==LG_US).map(r=>{const o=st(r),lu=avg*us.att*o.def,lo=avg*o.att*us.def;let w=0,d=0,l=0;
+    for(let i=0;i<=30;i++)for(let j=0;j<=30;j++){const p=pf(lu,i)*pf(lo,j);i>j?w+=p:i<j?l+=p:d+=p}
+    return {t:r.t,lu,lo,w,d,l}})}
+
 
 const POS={GK:[34,90],LWB:[10,52],RWB:[58,52],LB:[12,64],CB:[34,65],RB:[56,64],DM:[34,54],LM:[11,42],CM:[34,42],RM:[57,42],CAM:[34,33],LW:[13,22],RW:[55,22],ST:[34,17]};
 const LINE={GK:'G',LWB:'D',RWB:'D',LB:'D',CB:'D',RB:'D',DM:'M',LM:'M',CM:'M',RM:'M',CAM:'M',LW:'F',RW:'F',ST:'F'};
@@ -259,7 +285,7 @@ const IC={
 };
 const ico=(k,t)=>`<svg class="ic" viewBox="0 0 16 16" role="img" aria-label="${t||k}">${IC[k]}</svg>`;
 document.querySelectorAll('#tbl th[data-i]').forEach(th=>th.innerHTML=ico(th.dataset.i,th.title));
-const st={rmode:'tot',ldAll:false,md:'all',mode:'ap',sel:null,sort:'ap',dir:-1,tab:'g',view:'heat',ptab:'stats'};
+const st={lgv:'table',mdf:'ours',rmode:'tot',ldAll:false,md:'all',mode:'ap',sel:null,sort:'ap',dir:-1,tab:'g',view:'heat',ptab:'stats'};
 
 function agg(ms){
   const o={};
@@ -537,7 +563,14 @@ function render(){
 
   const sideOn=!!(NET||isMd);$('#side').hidden=!sideOn;$('.pitchrow').classList.toggle('solo',!sideOn);
   // αγωνιστικές οριζόντια, με τους σκόρερ
-  $('#mds').innerHTML=`<button class="mdc${!isMd?' on':''}" data-md="all"><b>Σύνολο</b><small>${M.length} αγώνες</small></button>`+M.map(x=>{const rs=res(x),c={};
+  document.querySelectorAll('#mdsTabs button').forEach(b=>b.classList.toggle('on',b.dataset.f===st.mdf));
+  $('#mds').classList.toggle('allm',st.mdf==='all');
+  if(st.mdf==='all'){const byD={};LM.forEach(x=>(byD[x[4]||'']=byD[x[4]||'']||[]).push(x));
+    const keys=[...ROUNDS].reverse().concat(byD['']?['']:[]);
+    $('#mds').innerHTML=keys.map(k=>`<div class="rnd"><h4>${k?`Αγωνιστική ${ROUNDS.indexOf(k)+1} · ${dd(k).slice(0,5)}`:'Χωρίς ημερομηνία'}</h4>${byD[k].map(([h,a,b,o,d])=>{const ours=h===LG_US||o===LG_US,om=ours?M.find(x=>x.date===d):null;
+      return `<${om?`button data-md="${om.md}"`:'div'} class="mrow${ours?' ours':''}"><span>${esc(h)}</span><b>${a}–${b}</b><span>${esc(o)}</span></${om?'button':'div'}>`}).join('')}</div>`).join('');
+  }else
+$('#mds').innerHTML=`<button class="mdc${!isMd?' on':''}" data-md="all"><b>Σύνολο</b><small>${M.length} αγώνες</small></button>`+M.map(x=>{const rs=res(x),c={};
     x.ev.forEach(([sc])=>c[sc]=(c[sc]||0)+1);
     const sc=Object.entries(c).sort((a,b)=>b[1]-a[1]).map(([i,n])=>esc(PM[i].s)+(n>1?' ('+n+')':'')).join(', ');
     return `<button class="mdc${isMd&&x.md===m.md?' on':''}" data-md="${x.md}"><span class="dot ${rs}"></span>${x.md}η · ${esc(x.opp)}<br><b style="white-space:nowrap">${x.gf}–${x.ga}</b><small>${x.ff?'στα χαρτιά':(sc||'—')}</small></button>`}).join('');
@@ -563,8 +596,15 @@ function render(){
   // με επιλεγμένο παίκτη η βαθμολογία πάει κάτω από τις κατατάξεις
   (st.sel?$('.leftcol'):$('.below')).appendChild($('#lgCard'));
   // βαθμολογία πρωταθλήματος
-  $('#lg').innerHTML=`<thead><tr><th class="l">#</th><th class="l">Ομάδα</th><th>Αγ.</th><th>Ν</th><th>Ι</th><th>Η</th><th class="hm">Γκολ</th><th>+/-</th><th>Βαθ.</th></tr></thead><tbody>${LEAGUE.map(([t,pts,gd,gf,ga,ag,w,l,d],i)=>`<tr${t===LEAGUE_US?' class="us"':''}><td class="l rk">${i+1}</td><td class="l">${esc(t)}</td><td>${ag}</td><td>${w}</td><td>${d}</td><td>${l}</td><td class="hm">${gf}–${ga}</td><td>${gd>0?'+'+gd:gd}</td><td><b>${pts}</b></td></tr>`).join('')}</tbody>`;
-  $('#lgNote').textContent=LEAGUE_NOTE;
+  document.querySelectorAll('#lgTabs button').forEach(b=>b.classList.toggle('on',b.dataset.l===st.lgv));
+  const odd=p=>p>0?(1/p).toFixed(2).replace('.',','):'—';
+  if(st.lgv==='odds'){
+    $('#lg').innerHTML=`<thead><tr><th class="l">Αντίπαλος</th><th title="Αναμενόμενο σκορ">Αναμ.</th><th>1</th><th>Χ</th><th>2</th></tr></thead><tbody>${lgOdds().map(o=>`<tr><td class="l">${esc(o.t)}</td><td>${o.lu.toFixed(1).replace('.',',')}–${o.lo.toFixed(1).replace('.',',')}</td><td><b>${odd(o.w)}</b></td><td>${odd(o.d)}</td><td>${odd(o.l)}</td></tr>`).join('')}</tbody>`;
+    $('#lgNote').textContent='Αποδόσεις αν παίζαμε τώρα με κάθε ομάδα (εμείς γηπεδούχοι: 1 = νίκη Μαθητών). Βγαίνουν από τα γκολ υπέρ/κατά όλων των αγώνων του πρωταθλήματος, χωρίς περιθώριο κέρδους· δεν ξέρουν απουσίες και αλλάζουν με κάθε νέο αποτέλεσμα.';
+  }else{
+    $('#lg').innerHTML=`<thead><tr><th class="l">#</th><th class="l">Ομάδα</th><th>Αγ.</th><th>Ν</th><th>Ι</th><th>Η</th><th>Γκολ</th><th>ΔΤ</th><th>Βαθ.</th></tr></thead><tbody>${lgTable().map((r,i)=>`<tr${r.t===LG_US?' class="us"':''}><td class="l rk">${i+1}</td><td class="l">${esc(r.t)}</td><td>${r.ag}</td><td>${r.w}</td><td>${r.d}</td><td>${r.l}</td><td>${r.gf}:${r.ga}</td><td>${r.gd>0?'+'+r.gd:r.gd}</td><td><b>${r.pts}</b></td></tr>`).join('')}</tbody>`;
+    $('#lgNote').textContent=`Από τα αποτελέσματα του socceractivity.gr (έως ${dd(ROUNDS[ROUNDS.length-1])}).`;
+  }
 
   // κατατάξεις (σύνολο χρονιάς)
   const TABS={g:'Σκόρερ',a:'Ασίστ',cs:'Ανέπαφη εστία',c:'Κάρτες',avg:'Βαθμολογία',km:'Χλμ',mpg:'Λεπτά/αγώνα',mtot:'Συνολικά λεπτά',mv:'Player of the match'};
@@ -596,6 +636,8 @@ $('#pitch').addEventListener('click',ev=>{const g=ev.target.closest('.sh');if(g)
 $('#pitch').addEventListener('keydown',ev=>{if(ev.key==='Enter'){const g=ev.target.closest('.sh');if(g)pick(g.dataset.id)}});
 $('#side').addEventListener('click',ev=>{const bt=ev.target.closest('[data-md]');if(bt){st.md=+bt.dataset.md;if(st.mode==='ap')st.mode='xi';render()}});
 $('#bench').addEventListener('click',ev=>{const bt=ev.target.closest('[data-id]');if(bt){st.sel=bt.dataset.id;render()}});
+$('#lgTabs').addEventListener('click',ev=>{const b=ev.target.closest('[data-l]');if(b){st.lgv=b.dataset.l;render()}});
+$('#mdsTabs').addEventListener('click',ev=>{const b=ev.target.closest('[data-f]');if(b){st.mdf=b.dataset.f;render()}});
 $('#rtabs').addEventListener('click',ev=>{const bt=ev.target.closest('[data-r]');if(bt){st.rmode=bt.dataset.r;render()}});
 $('#mds').addEventListener('click',ev=>{const bt=ev.target.closest('[data-md]');if(!bt)return;const v=bt.dataset.md;st.md=v==='all'?'all':+v;if(st.md==='all'&&st.mode==='xi')st.mode='ap';else if(st.md!=='all'&&st.mode==='ap')st.mode='xi';render();if(innerWidth<900)setTab('team')});
 $('#tabs').addEventListener('click',ev=>{const bt=ev.target.closest('[data-t]');if(bt){st.tab=bt.dataset.t;st.ldAll=false;render()}});
