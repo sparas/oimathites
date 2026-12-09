@@ -293,7 +293,7 @@ const IC={
 };
 const ico=(k,t)=>`<svg class="ic" viewBox="0 0 16 16" role="img" aria-label="${t||k}">${IC[k]}</svg>`;
 document.querySelectorAll('#tbl th[data-i]').forEach(th=>th.innerHTML=ico(th.dataset.i,th.title));
-const st={lgv:'table',mdf:'ours',rmode:'tot',ldAll:false,md:'all',mode:'ap',sel:null,sort:'ap',dir:-1,tab:'g',view:'heat',ptab:'stats'};
+const st={lgv:'table',mdf:'ours',rmode:'tot',ldAll:false,md:'all',mode:'ap',sel:null,sort:'pos',dir:-1,tab:'g',view:'heat',ptab:'stats'};
 
 function agg(ms){
   const o={};
@@ -496,7 +496,7 @@ function render(){
   const kmv=s=>{const k=kmStats(s.id,ms);return k?(isMd||AV?k.avg:k.tot):null};
   const per=(s,k)=>AV?(s.ap?s[k]/s.ap:0):s[k];
   const fa=v=>v?(AV?f2(v).replace(/0$/,'').replace(/,0$/,''):v):'–';
-  const PORD=['GK','LWB','LB','CB','RB','RWB','DM','LM','CM','RM','CAM','LW','RW','ST'];
+  const PORD=['GK','CB','RB','RWB','LB','LWB','DM','CM','CAM','RM','LM','RW','LW','ST'];
   const val=(s,k)=>k==='no'?PM[s.id].no:k==='n'?PM[s.id].n:k==='pos'?(prim(s.id)?PORD.indexOf(prim(s.id)):99):k==='avg'?(s.avg??-1):k==='km'?(kmv(s)??-1):['g','a','cs','y','rc','mv'].includes(k)?per(s,k):s[k];
   document.querySelectorAll('#tbl th').forEach(th=>th.classList.toggle('on',th.dataset.k===st.sort));
   let body;
