@@ -113,7 +113,7 @@ tr.us td{font-weight:700;background:var(--hi)}
  body[data-tab=team] [data-mt]:not([data-mt=team]),body[data-tab=roster] [data-mt]:not([data-mt=roster]),body[data-tab=md] [data-mt]:not([data-mt=md]),body[data-tab=lg] [data-mt]:not([data-mt=lg]){display:none!important}
  body[data-tab=md] .mds{flex-direction:column;overflow:visible}body[data-tab=md] .mdc{flex:none;width:100%}
  .grid{gap:14px;padding-top:14px}.leftcol{gap:14px}
- #lg td,#lg th{padding:7px 2px;font-size:13px}#lg .rk{width:auto}#lg td:nth-child(2){white-space:normal}#lgCard{padding:12px}#ld td,#ld th{padding:7px 3px}#ld td:nth-child(n+3),#ld th:nth-child(n+3){padding-left:8px;min-width:0}
+ #lg td,#lg th{padding:7px 2px;font-size:13px}#lg .rk{width:auto}#lg td:nth-child(2){white-space:normal}#lgCard{padding:12px}#ld td,#ld th{padding:7px 3px;font-size:13px}#ld.km .apc{display:none}#ld td:nth-child(n+3),#ld th:nth-child(n+3){padding-left:8px;min-width:0}
 }
 .mds.allm{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;overflow:visible}
 .rnd{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px}.rnd h4{margin:0 0 6px;font:700 15px "Barlow Condensed",sans-serif;color:var(--mute)}
@@ -610,7 +610,7 @@ $('#mds').innerHTML=`<button class="mdc${!isMd?' on':''}" data-md="all"><b>Σύ�
     $('#lg').innerHTML=`<thead><tr><th class="l">Αντίπαλος</th><th title="Αναμενόμενο σκορ">Αναμ.</th><th>1</th><th>Χ</th><th>2</th></tr></thead><tbody>${lgOdds().map(o=>`<tr><td class="l">${esc(o.t)}</td><td>${o.lu.toFixed(1).replace('.',',')}–${o.lo.toFixed(1).replace('.',',')}</td><td><b>${odd(o.w)}</b></td><td>${odd(o.d)}</td><td>${odd(o.l)}</td></tr>`).join('')}</tbody>`;
     $('#lgNote').textContent='Αποδόσεις αν παίζαμε τώρα με κάθε ομάδα (εμείς γηπεδούχοι: 1 = νίκη Μαθητών). Βγαίνουν από τα γκολ υπέρ/κατά όλων των αγώνων του πρωταθλήματος, χωρίς περιθώριο κέρδους· δεν ξέρουν απουσίες και αλλάζουν με κάθε νέο αποτέλεσμα.';
   }else{
-    $('#lg').innerHTML=`<thead><tr><th class="l">#</th><th class="l">Ομάδα</th><th class="hm">Αγ.</th><th>Ν</th><th>Ι</th><th>Η</th><th>Γκολ</th><th>ΔΤ</th><th>Βαθ.</th></tr></thead><tbody>${lgTable().map((r,i)=>`<tr${r.t===LG_US?' class="us"':''}><td class="l rk">${i+1}</td><td class="l">${esc(r.t)}</td><td class="hm">${r.ag}</td><td>${r.w}</td><td>${r.d}</td><td>${r.l}</td><td>${r.gf}:${r.ga}</td><td>${r.gd>0?'+'+r.gd:r.gd}</td><td><b>${r.pts}</b></td></tr>`).join('')}</tbody>`;
+    $('#lg').innerHTML=`<thead><tr><th class="l">#</th><th class="l">Ομάδα</th><th>Αγ.</th><th>Ν</th><th>Ι</th><th>Η</th><th>Γκολ</th><th class="hm">ΔΤ</th><th>Βαθ.</th></tr></thead><tbody>${lgTable().map((r,i)=>`<tr${r.t===LG_US?' class="us"':''}><td class="l rk">${i+1}</td><td class="l">${esc(r.t)}</td><td>${r.ag}</td><td>${r.w}</td><td>${r.d}</td><td>${r.l}</td><td>${r.gf}:${r.ga}</td><td class="hm">${r.gd>0?'+'+r.gd:r.gd}</td><td><b>${r.pts}</b></td></tr>`).join('')}</tbody>`;
     $('#lgNote').textContent=`Από τα αποτελέσματα του socceractivity.gr (έως ${dd(ROUNDS[ROUNDS.length-1])}).`;
   }
 
@@ -626,8 +626,9 @@ $('#mds').innerHTML=`<button class="mdc${!isMd?' on':''}" data-md="all"><b>Σύ�
   else if(st.tab==='avg'){lst=SS.filter(s=>okAvg(s,NP(M))).sort((a,c)=>c.avg-a.avg||c.rn-a.rn);hd=ico('star','ΜΟ');cell=s=>rchip(s.avg)}
   else{const k=st.tab;lst=SS.filter(s=>s[k]>0).sort((a,c)=>c[k]-a[k]||a.ap-c.ap);hd={g:ico('ball','Γκολ'),a:ico('boot','Ασίστ'),cs:ico('glove','Ανέπαφη εστία'),mv:ico('crown','POM')}[k];cell=s=>`<b>${s[k]}</b>`}
   let rk=0,prev=null;
-  $('#ld').innerHTML=`<thead><tr><th class="l">#</th><th class="l">Παίκτης</th><th>${ico('pitch','Συμμετοχές')}</th><th>${hd}</th></tr></thead><tbody>${lst.map((s,i)=>{const v=cell(s);if(v!==prev){rk=i+1;prev=v}
-    return i>=5&&!st.ldAll?'':`<tr><td class="l rk">${rk}</td><td class="l"><span class="pn">${esc(PM[s.id].n)}</span></td><td>${s.ap}</td><td>${v}</td></tr>`}).join('')||`<tr><td colspan="4" class="empty">Δεν υπάρχουν ακόμα στοιχεία.</td></tr>`}</tbody>`;
+  $('#ld').classList.toggle('km',st.tab==='km');
+  $('#ld').innerHTML=`<thead><tr><th class="l">#</th><th class="l">Παίκτης</th><th class="apc">${ico('pitch','Συμμετοχές')}</th><th>${hd}</th></tr></thead><tbody>${lst.map((s,i)=>{const v=cell(s);if(v!==prev){rk=i+1;prev=v}
+    return i>=5&&!st.ldAll?'':`<tr><td class="l rk">${rk}</td><td class="l"><span class="pn">${esc(PM[s.id].n)}</span></td><td class="apc">${s.ap}</td><td>${v}</td></tr>`}).join('')||`<tr><td colspan="4" class="empty">Δεν υπάρχουν ακόμα στοιχεία.</td></tr>`}</tbody>`;
   $('#ldMore').hidden=lst.length<=5;$('#ldMore').textContent=st.ldAll?'Λιγότερα':`Δες περισσότερα (${lst.length})`;
 }
 
