@@ -213,7 +213,11 @@ const M=[
   pl:[e('nt',{pos:['GK'],r:6.5}),e('mr',{pos:['CB','RB'],r:8.5}),e('kk',{pos:['CM','CAM','DM'],r:7.8}),e('ca',{pos:['LB','LWB'],r:7.7}),
       e('ma',{pos:['LB'],r:8.0}),e('ka',{pos:['ST'],r:9.8}),e('sa',{pos:['CM','DM','RB'],r:8.2,y:1}),e('dk',{pos:['RB'],r:7.3}),
       e('vm',{pos:['CB','CM','CAM'],r:8.3}),e('xk',{pos:['CM','RW'],r:7.0})],subs:[],
-  ev:[['ka','mr'],['ka','kk'],['ka','vm'],['ka',null],['sa','ka'],['ca','xk'],['vm',null]]}
+  ev:[['ka','mr'],['ka','kk'],['ka','vm'],['ka',null],['sa','ka'],['ca','xk'],['vm',null]]},
+ {md:6,date:'2026-12-15',fm:'3-2-1',outm:{ka:10,ma:10,vm:10,kk:5,lv:5,mr:5,dk:5},opp:'Ομάδα 6',gf:4,ga:7,ff:false,motm:null,full:true,guestGK:true,guestR:7.5,il:[],
+  pl:[e('dk',{pos:['RB'],r:6.8}),e('lv',{pos:['CB'],r:6.7}),e('ma',{pos:['LB'],r:6.9}),e('mr',{pos:['ST','LB','CB'],r:7.5}),
+      e('kk',{pos:['CM','CAM','DM'],r:7.5}),e('ka',{pos:['ST'],r:8.2}),e('vm',{pos:['CM','CAM','DM'],r:7.0})],subs:[],
+  ev:[['kk',null],['ka',null],['ka',null]]}
 ];
 // Player of the match: αυτόματα όποιος έχει τον υψηλότερο βαθμό (ισοβαθμία: όλοι)
 // παίκτες με il:true μπαίνουν IL σε κάθε αγώνα που δεν έπαιξαν
@@ -547,7 +551,7 @@ function render(){
       rt=isMd?x.r:s.avg;v='';
       if(!isMd)ic=st.mode==='ap'?{ap:s.ap}:st.mode==='g'?{g:s.g}:st.mode==='a'?{a:s.a}:null;
       return shirt(o,v,rt,isMd&&m.motm.includes(o.id),ic)}).join('');
-    if(guest)svg+=`<g transform="translate(34 90)"><ellipse cx="0" cy="4.7" rx="3.8" ry=".9" fill="rgba(0,0,0,.25)"/><path d="${JER}" class="jer" opacity=".85"/><path d="M-1.3,-4.8 Q0,-3.7 1.3,-4.8 M-5,-2.1 L-3.5,-0.5 M5,-2.1 L3.5,-0.5" class="kitl"/><text y="1.7" class="tnum">Τ</text></g>`;
+    if(guest)svg+=`<g transform="translate(34 90)"><ellipse cx="0" cy="4.7" rx="3.8" ry=".9" fill="rgba(0,0,0,.25)"/><path d="${JER}" class="jer" opacity=".85"/><path d="M-1.3,-4.8 Q0,-3.7 1.3,-4.8 M-5,-2.1 L-3.5,-0.5 M5,-2.1 L3.5,-0.5" class="kitl"/><text y="1.7" class="tnum">Τ</text>${m.guestR?`<rect x="-3.4" y="-9.6" width="6.8" height="3.8" rx="1" fill="${rcol(m.guestR)}" stroke="#fff" stroke-width=".3"/><text y="-6.8" class="trt">${fr(m.guestR)}</text>`:''}</g>`;
     if(!line.length)svg+=msg('Δεν υπάρχουν ακόμα δεδομένα');
     else if(cap)svg+=msg(cap,40);
   }
