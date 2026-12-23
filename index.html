@@ -219,7 +219,7 @@ const M=[
   pl:[e('dk',{pos:['RB'],r:6.8}),e('lv',{pos:['CB'],r:6.7}),e('ma',{pos:['LB'],r:6.9}),e('mr',{pos:['ST','LB','CB'],r:7.5}),
       e('kk',{pos:['CM','CAM','DM'],r:7.5}),e('ka',{pos:['ST'],r:8.2}),e('vm',{pos:['CM','CAM','DM'],r:7.0})],subs:[],
   ev:[['kk',null],['ka','mr'],['ka',null],['ka',null]]},
- {md:7,date:'2026-12-22',fm:'3-2-1',outm:{mr:30,ca:30,sa:25,gs:25,lv:20,ma:20,dk:20,kk:15,vm:15},opp:'Ομάδα 7',gf:6,ga:4,ff:false,motm:null,full:true,il:[],
+ {md:7,date:'2026-12-22',fm:'3-2-1',outm:{mr:30,ca:30,sa:25,gs:25,lv:20,ma:20,dk:20,kk:15,vm:15},opp:'Ομάδα 7',gf:6,ga:4,nudge:{kk:[0,-4]},ff:false,motm:null,full:true,il:[],
   pl:[e('nt',{pos:['GK'],r:6.8}),e('dk',{pos:['RB'],r:7.2}),e('ma',{pos:['LB'],r:7.2}),e('lv',{pos:['CB','DM'],r:7.5}),e('mr',{pos:['CB'],r:7.3}),e('ca',{pos:['LB'],r:6.9}),
       e('gs',{pos:['CM','LM','CAM','ST'],r:7.1}),e('sa',{pos:['CM','LM','CAM','ST'],r:7.2}),e('kk',{pos:['CM','CAM','SS'],r:7.8}),e('vm',{pos:['CM','DM','CAM','RM','CB'],r:9.2}),e('ka',{pos:['ST','CAM','CM'],r:9.0})],subs:[],
   ev:[['kk','ka'],['ka','vm'],['ka','vm'],['kk','vm'],['vm','lv'],['ka',null]]}
@@ -355,7 +355,7 @@ function pickXI(m){
   let best=-1e9,bestA=null;const used=new Set(),cur=[];
   (function go(i,sc){if(i===sl.length){if(sc>best){best=sc;bestA=cur.slice()}return}
     out.forEach(x=>{if(used.has(x.p))return;used.add(x.p);cur.push(x);go(i+1,sc+(x.r??6)+fit(x,sl[i][3]));cur.pop();used.delete(x.p)})})(0,0);
-  const line=(bestA||[]).map((x,i)=>({id:x.p,pos:sl[i][0],xy:[sl[i][1],sl[i][2]]}));
+  const line=(bestA||[]).map((x,i)=>({id:x.p,pos:sl[i][0],xy:[sl[i][1]+((m.nudge||{})[x.p]||[0,0])[0],sl[i][2]+((m.nudge||{})[x.p]||[0,0])[1]]}));
   if(gk)line.unshift({id:gk.p,pos:'GK',xy:POS.GK.slice()});
   return line;
 }
