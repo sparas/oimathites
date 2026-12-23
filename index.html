@@ -191,7 +191,8 @@ const P=[
  {id:'xk',n:'Χριστόφορος Καλούτσας',s:'Χ. Καλούτσας',no:14,pos:null},
  {id:'lv',n:'Λέανδρος Βατικιώτης',s:'Βατικιώτης',no:3,pos:null},
  {id:'dk',n:'Δημοσθένης Καλούτσας',s:'Δ. Καλούτσας',no:2,pos:null},
- {id:'gm',n:'Γιάννης Μουρουζίδης',s:'Μουρουζίδης',no:5,pos:null}
+ {id:'gm',n:'Γιάννης Μουρουζίδης',s:'Μουρουζίδης',no:5,pos:null},
+ {id:'gs',n:'Γιάννης Σπυρόπουλος',s:'Σπυρόπουλος',no:17,pos:null}
 ];
 // Συμμετοχή: p, pos[], s (1 βασικός, 0 αλλαγή, null άγνωστο), g, a, r (βαθμός ή null), y, rc
 const e=(p,o={})=>({p,pos:[],s:null,g:0,a:0,r:null,y:0,rc:0,...o});
@@ -217,7 +218,11 @@ const M=[
  {md:6,date:'2026-12-15',fm:'3-2-1',outm:{ka:10,ma:10,vm:10,kk:5,lv:5,mr:5,dk:5},opp:'TIFOSI',gf:4,ga:7,ff:false,motm:null,full:true,guestGK:true,guestR:7.5,il:['sa'],
   pl:[e('dk',{pos:['RB'],r:6.8}),e('lv',{pos:['CB'],r:6.7}),e('ma',{pos:['LB'],r:6.9}),e('mr',{pos:['ST','LB','CB'],r:7.5}),
       e('kk',{pos:['CM','CAM','DM'],r:7.5}),e('ka',{pos:['ST'],r:8.2}),e('vm',{pos:['CM','CAM','DM'],r:7.0})],subs:[],
-  ev:[['kk',null],['ka','mr'],['ka',null],['ka',null]]}
+  ev:[['kk',null],['ka','mr'],['ka',null],['ka',null]]},
+ {md:7,date:'2026-12-22',fm:'3-2-1',outm:{mr:30,ca:30,sa:25,gs:25,lv:20,ma:20,dk:20,kk:15,vm:15},opp:'Ομάδα 7',gf:6,ga:4,ff:false,motm:null,full:true,il:[],
+  pl:[e('nt',{pos:['GK'],r:6.8}),e('dk',{pos:['RB'],r:7.2}),e('ma',{pos:['LB'],r:7.2}),e('lv',{pos:['CB','DM'],r:7.5}),e('mr',{pos:['CB'],r:7.3}),e('ca',{pos:['LB'],r:6.9}),
+      e('gs',{pos:['CM','LM','CAM','ST'],r:7.1}),e('sa',{pos:['CM','LM','CAM','ST'],r:7.2}),e('kk',{pos:['CM','CAM','SS'],r:7.8}),e('vm',{pos:['CM','DM','CAM','RM','CB'],r:9.2}),e('ka',{pos:['ST','CAM','CM'],r:9.0})],subs:[],
+  ev:[['kk','ka'],['ka','vm'],['ka','vm'],['kk','vm'],['vm','lv'],['ka',null]]}
 ];
 // Player of the match: αυτόματα όποιος έχει τον υψηλότερο βαθμό (ισοβαθμία: όλοι)
 // παίκτες με il:true μπαίνουν IL σε κάθε αγώνα που δεν έπαιξαν
@@ -261,8 +266,8 @@ function lgOdds(){const T=lgTable(),tg=T.reduce((a,r)=>a+r.gf,0),tm=T.reduce((a,
     return {t:r.t,lu,lo,w,d,l}})}
 
 
-const POS={GK:[34,90],LWB:[10,52],RWB:[58,52],LB:[12,64],CB:[34,65],RB:[56,64],DM:[34,54],LM:[11,42],CM:[34,42],RM:[57,42],CAM:[34,33],LW:[13,22],RW:[55,22],ST:[34,17]};
-const LINE={GK:'G',LWB:'D',RWB:'D',LB:'D',CB:'D',RB:'D',DM:'M',LM:'M',CM:'M',RM:'M',CAM:'M',LW:'F',RW:'F',ST:'F'};
+const POS={GK:[34,90],LWB:[10,52],RWB:[58,52],LB:[12,64],CB:[34,65],RB:[56,64],DM:[34,54],LM:[11,42],CM:[34,42],RM:[57,42],CAM:[34,33],SS:[34,24],LW:[13,22],RW:[55,22],ST:[34,17]};
+const LINE={GK:'G',LWB:'D',RWB:'D',LB:'D',CB:'D',RB:'D',DM:'M',LM:'M',CM:'M',RM:'M',CAM:'M',SS:'F',LW:'F',RW:'F',ST:'F'};
 // στο σύνολο χρονιάς στο τέρμα μπαίνει πάντα ο Νίκος
 const GK_SEASON='nt';
 // σύστημα 3-2-1
@@ -338,9 +343,9 @@ function best(S,ids,key,pf,N=1){
 }
 // Συστήματα: θέσεις στο γήπεδο και ποιες θέσεις ταιριάζουν σε κάθε μία (με σειρά καταλληλότητας)
 const FORM={
- '3-2-1':[['LB',12,63,['LB','CB','LM']],['CB',34,64,['CB','DM','LB','RB']],['RB',56,63,['RB','CB','RM']],['CM',22,39,['CM','DM','CAM','LM']],['CM',46,39,['CM','DM','CAM','RM']],['ST',34,15,['ST','CAM','LW','RW']]],
- '2-3-1':[['CB',22,64,['CB','LB','DM']],['CB',46,64,['CB','RB','DM']],['LM',11,39,['LM','LW','CM','LB']],['CM',34,41,['CM','DM','CAM']],['RM',57,39,['RM','RW','CM','RB']],['ST',34,15,['ST','CAM','LW','RW']]],
- '3-1-2':[['LB',12,64,['LB','CB','LM']],['CB',34,65,['CB','DM','LB','RB']],['RB',56,64,['RB','CB','RM']],['DM',34,40,['DM','CM','CB']],['ST',22,15,['ST','LW','CAM','LM']],['ST',46,15,['ST','RW','CAM','RM']]]
+ '3-2-1':[['LB',12,63,['LB','CB','LM']],['CB',34,64,['CB','DM','LB','RB']],['RB',56,63,['RB','CB','RM']],['CM',22,39,['CM','DM','CAM','LM']],['CM',46,39,['CM','DM','CAM','RM']],['ST',34,15,['ST','SS','CAM','LW','RW']]],
+ '2-3-1':[['CB',22,64,['CB','LB','DM']],['CB',46,64,['CB','RB','DM']],['LM',11,39,['LM','LW','CM','LB']],['CM',34,41,['CM','DM','CAM']],['RM',57,39,['RM','RW','CM','RB']],['ST',34,15,['ST','SS','CAM','LW','RW']]],
+ '3-1-2':[['LB',12,64,['LB','CB','LM']],['CB',34,65,['CB','DM','LB','RB']],['RB',56,64,['RB','CB','RM']],['DM',34,40,['DM','CM','CB']],['ST',22,15,['ST','SS','LW','CAM','LM']],['ST',46,15,['ST','SS','RW','CAM','RM']]]
 };
 // Βασική σύνθεση αγωνιστικής: οι 6 με τον καλύτερο συνδυασμό βαθμού και ταιριάσματος θέσης (κύρια θέση > δεύτερη > ...)
 function pickXI(m){
@@ -460,9 +465,9 @@ function hpts(id,m){const pts=[],x=m.pl.find(q=>q.p===id);if(!x)return null;cons
 const MATCH_MIN=50,REF_MIN=55,KM_A=1.1,KM_B=1-1.1/6;
 const KM_K=1.087;
 const playMin=(id,m)=>m.pl.some(x=>x.p===id)?Math.max(0,MATCH_MIN-((m.outm||{})[id]||0)):0;
-const ABIL={kk:2,sth:2,ca:.65,vm:1,sa:.65,mr:.65,ka:.6,xk:.55,dk:.5,lv:.4,ma:.3,gm:.45,nt:.1};
+const ABIL={kk:2,sth:2,ca:.55,vm:1,sa:.65,mr:.65,ka:.6,xk:.55,dk:.5,lv:.4,ma:.3,gm:.45,nt:.1,gs:.62};
 const RUNF=Object.fromEntries(Object.entries(ABIL).map(([k,v])=>[k,.7+.3*v]));
-const RUNC={LWB:.5,RWB:.5,DM:1,CM:1,CAM:1,ST:.5,RW:.5,LW:.5,RM:.5,LM:.5,RB:.4,LB:.4,CB:.3,GK:.05},KM_BASE=5.2;
+const RUNC={LWB:.5,RWB:.5,DM:1,CM:1,CAM:1,SS:.75,ST:.5,RW:.5,LW:.5,RM:.5,LM:.5,RB:.4,LB:.4,CB:.3,GK:.05},KM_BASE=5.2;
 const tw=n=>n===1?[1]:n===2?[.75,.25]:[.6,.2,...Array(n-2).fill(.2/(n-2))];
 function km(id,m){const x=m.pl.find(q=>q.p===id);if(!x||!x.pos.length)return null;const w=tw(x.pos.length);
   const share=playMin(id,m)/REF_MIN;
@@ -502,7 +507,7 @@ function render(){
   const kmv=s=>{const k=kmStats(s.id,ms);return k?(isMd||AV?k.avg:k.tot):null};
   const per=(s,k)=>AV?(s.ap?s[k]/s.ap:0):s[k];
   const fa=v=>v?(AV?f2(v).replace(/0$/,'').replace(/,0$/,''):v):'–';
-  const PORD=['GK','CB','RB','RWB','LB','LWB','DM','CM','CAM','RM','LM','RW','LW','ST'];
+  const PORD=['GK','CB','RB','RWB','LB','LWB','DM','CM','CAM','RM','LM','RW','LW','SS','ST'];
   // θέση: στην αγωνιστική η κύρια θέση εκείνου του αγώνα, στο σύνολο η πιο συχνή κύρια θέση
   const posNow=id=>{const x=isMd?m.pl.find(q=>q.p===id):null;return x&&x.pos[0]?x.pos[0]:prim(id)};
   const val=(s,k)=>k==='no'?PM[s.id].no:k==='n'?PM[s.id].n:k==='pos'?(posNow(s.id)?PORD.indexOf(posNow(s.id)):99):k==='avg'?(s.avg??-1):k==='km'?(kmv(s)??-1):['g','a','cs','y','rc','mv'].includes(k)?per(s,k):s[k];
